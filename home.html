@@ -1,0 +1,101 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Admin App</title><style>
+:root{--bg-color:#dbe4f3;--text-main:#1a1f36;--text-muted:#4f5b75;--accent:#1e2a4a;
+--shadow-out:8px 8px 16px #b8c5db,-8px -8px 16px #ffffff;--shadow-in:inset 6px 6px 12px #b8c5db,inset -6px -6px 12px #ffffff;
+--shadow-btn:4px 4px 10px #b8c5db,-4px -4px 10px #ffffff;--shadow-btn-active:inset 4px 4px 10px #b8c5db,inset -4px -4px 10px #ffffff;
+--glow:0 0 12px rgba(30,42,74,.15);--border-radius:20px;--transition:transform .3s ease,box-shadow .3s ease,background-color .3s ease,color .3s ease,opacity .3s ease}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg-color);color:var(--text-main);line-height:1.6;padding:20px;padding-top:6px;padding-bottom:80px;overflow-x:hidden}
+h1,h2,h3{font-weight:700;color:var(--accent)}
+h1{font-size:1.8rem;margin-bottom:5px}
+h2{font-size:1.15rem;margin-bottom:10px;display:flex;align-items:center;gap:10px}
+p{margin-bottom:15px;font-size:.95rem;color:var(--text-muted)}
+ul{margin-left:20px;margin-bottom:15px;font-size:.95rem;color:var(--text-muted)}
+li{margin-bottom:8px}
+a{color:var(--accent)}
+.top-nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;position:relative;z-index:10}
+.nav-logo-btn{width:50px;height:50px;border-radius:50%;background:var(--bg-color);box-shadow:var(--shadow-btn);display:flex;justify-content:center;align-items:center;text-decoration:none}
+.nav-title{font-size:1.1rem;font-weight:600;color:var(--accent)}
+.menu-btn{width:50px;height:50px;border-radius:50%;background:var(--bg-color);box-shadow:var(--shadow-btn);display:flex;justify-content:center;align-items:center;color:var(--accent);cursor:pointer;border:none;transition:var(--transition)}
+.menu-btn:active{box-shadow:var(--shadow-btn-active)}
+.menu-btn svg{width:24px;height:24px}
+.logo-badge{width:var(--s,40px);height:var(--s,40px);border-radius:50%;display:block;flex-shrink:0;box-shadow:0 3px 8px rgba(70,110,200,.25)}
+.logo-badge svg{width:100%;height:100%;display:block}
+.slide-menu{position:absolute;top:85px;left:20px;right:20px;background:var(--bg-color);border-radius:var(--border-radius);box-shadow:var(--shadow-out);padding:15px;z-index:100;transform:translateY(-20px);opacity:0;visibility:hidden;transition:transform .3s cubic-bezier(.175,.885,.32,1.275),opacity .3s ease}
+.slide-menu.active{transform:translateY(0);opacity:1;visibility:visible}
+.menu-item{display:flex;align-items:center;padding:15px;text-decoration:none;color:var(--text-main);font-weight:600;border-radius:12px;margin-bottom:5px;font-size:1rem}
+.menu-item:active{background:rgba(255,255,255,.4)}
+.menu-item.current{background:rgba(255,255,255,.4)}
+.menu-item .logo-badge{margin-right:15px}
+.menu-item>svg{width:24px;height:24px;margin-right:15px;color:var(--accent);padding:2px;border-radius:50%;background:var(--bg-color);box-shadow:var(--shadow-in)}
+.menu-backdrop{position:fixed;inset:0;background:rgba(219,228,243,.6);z-index:99;opacity:0;visibility:hidden;transition:opacity .3s ease}
+.menu-backdrop.active{opacity:1;visibility:visible}
+.page-section.hidden{display:none}
+.header-section{text-align:center;margin-bottom:30px;display:flex;flex-direction:column;align-items:center}
+.app-icon{width:80px;height:80px;border-radius:25px;background:var(--bg-color);box-shadow:var(--shadow-out);display:flex;justify-content:center;align-items:center;margin-bottom:20px;color:var(--accent)}
+.app-icon svg{width:40px;height:40px;filter:drop-shadow(var(--glow))}
+.last-updated{font-size:.85rem;color:var(--text-muted);background:var(--bg-color);padding:6px 15px;border-radius:20px;box-shadow:var(--shadow-in);margin-top:10px}
+.summary-box{background:var(--bg-color);border-radius:var(--border-radius);box-shadow:var(--shadow-out);padding:20px;margin-bottom:25px}
+.summary-box p:last-child{margin-bottom:0;padding:12px 15px;border-radius:15px;box-shadow:var(--shadow-in)}
+.toc-container{background:var(--bg-color);border-radius:var(--border-radius);box-shadow:var(--shadow-out);padding:20px;margin-bottom:30px}
+.toc-title{font-size:1.1rem;font-weight:700;color:var(--accent);margin-bottom:15px;border-bottom:2px solid rgba(30,42,74,.1);padding-bottom:10px}
+.toc-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.toc-list li{margin:0}
+.toc-list a{color:var(--text-muted);text-decoration:none;font-size:.95rem;font-weight:500;display:flex;align-items:center;padding:5px 10px;border-radius:10px}
+.toc-list a:active{color:var(--accent);background:rgba(255,255,255,.3)}
+.toc-list a::before{content:"\2022";color:var(--accent);font-size:1.2rem;margin-right:10px}
+.policy-card{background:var(--bg-color);border-radius:var(--border-radius);box-shadow:var(--shadow-out);margin-bottom:20px;overflow:hidden}
+.accordion-header{padding:20px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;user-select:none}
+.accordion-title{display:flex;align-items:center;gap:12px;font-weight:700;color:var(--accent);font-size:1.05rem}
+.icon-box{width:35px;height:35px;border-radius:10px;background:var(--bg-color);box-shadow:var(--shadow-in);display:flex;justify-content:center;align-items:center;color:var(--accent);flex-shrink:0}
+.icon-box svg{width:18px;height:18px}
+.chevron{width:20px;height:20px;transition:transform .3s ease;color:var(--text-muted);flex-shrink:0}
+.policy-card.active .chevron{transform:rotate(180deg)}
+.accordion-content{max-height:0;overflow:hidden;transition:max-height .4s ease-out;padding:0 20px;background:rgba(255,255,255,.2);border-bottom-left-radius:var(--border-radius);border-bottom-right-radius:var(--border-radius)}
+.content-inner{padding:20px 0;border-top:1px solid rgba(30,42,74,.05);word-break:break-word}
+.info-card{padding:20px}
+.info-card .accordion-title{margin-bottom:12px}
+.info-card p:last-child{margin-bottom:0}
+.contact-card{background:var(--bg-color);border-radius:var(--border-radius);box-shadow:var(--shadow-out);padding:25px 20px;text-align:center;margin-top:30px;margin-bottom:20px;cursor:pointer;transition:var(--transition)}
+.contact-card:active{box-shadow:var(--shadow-btn-active)}
+.contact-card h2{justify-content:center;margin-bottom:15px}
+.back-to-app-btn,.btn-primary{display:flex;justify-content:center;align-items:center;gap:10px;width:100%;padding:18px;background:var(--bg-color);border-radius:var(--border-radius);box-shadow:var(--shadow-btn);color:var(--accent);font-weight:700;font-size:1rem;text-decoration:none;margin-top:20px;cursor:pointer;border:none;transition:var(--transition);font-family:inherit}
+.back-to-app-btn:active,.btn-primary:active{box-shadow:var(--shadow-btn-active)}
+.form-group{margin-bottom:20px;text-align:left}
+.form-group label{display:block;font-weight:600;margin-bottom:8px;color:var(--text-main);font-size:.9rem;margin-left:5px}
+.form-control{width:100%;padding:15px;background:var(--bg-color);border:none;border-radius:15px;box-shadow:var(--shadow-in);color:var(--text-main);font-family:inherit;font-size:.95rem;outline:none}
+.form-control::placeholder{color:#8894b0}
+textarea.form-control{min-height:150px;resize:vertical}
+.footer{text-align:center;font-size:.85rem;color:var(--text-muted);margin-top:25px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><radialGradient id="bgGrad" cx="32%" cy="28%" r="78%"><stop offset="0%" stop-color="#e3edff"/><stop offset="50%" stop-color="#b6cffc"/><stop offset="100%" stop-color="#96b7f7"/></radialGradient><linearGradient id="bubbleGrad" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#ffffff"/><stop offset="60%" stop-color="#f5f8ff"/><stop offset="100%" stop-color="#e1ebff"/></linearGradient><filter id="bubbleShadow" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#5a82d6" flood-opacity="0.18"/></filter></defs></svg>
+<div class="top-nav"><a data-link="home" href="#" class="nav-logo-btn"><span class="logo-badge" style="--s:50px"><svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="url(#bgGrad)"/><path d="M60 24 L92 36 V62 C92 82 76 94 60 100 C44 94 28 82 28 62 V36 Z" fill="url(#bubbleGrad)" filter="url(#bubbleShadow)"/><circle cx="60" cy="52" r="9" fill="#185abc"/><path d="M42 80 C44 68 76 68 78 80 C70 88 50 88 42 80 Z" fill="#185abc"/></svg></span></a><span class="nav-title" id="nav-title-text">Admin App</span>
+<button class="menu-btn" aria-label="Menu" onclick="toggleMenu()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button></div>
+<div class="menu-backdrop" id="menu-backdrop" onclick="toggleMenu()"></div><div class="slide-menu" id="slide-menu"><a data-link="home" href="#" class="menu-item current"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Home</a><a data-link="privacy" href="#" class="menu-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Privacy Policy</a><a data-link="terms" href="#" class="menu-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M9 14l2 2 4-4"/></svg>Terms &amp; Conditions</a></div>
+<div id="main-page" class="page-section"><div class="header-section"><div class="app-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div><h1>Admin App</h1><span class="last-updated">Welcome to Admin Panel</span></div>
+<div class="summary-box"><p>This application is a private administration tool designed for authorized administrators.</p><p><strong>Summary:</strong> private tool, Google Sign-In only, authorized users only.</p></div>
+<div class="policy-card info-card"><div class="accordion-title"><div class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></div>About Our App</div><p>Admin App provides authorized users with access to administrative features and management tools.</p></div>
+<div class="policy-card info-card"><div class="accordion-title"><div class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>Secure Login</div><p>Google Sign-In is used to authenticate authorized users.</p></div>
+<div class="contact-card" onclick="switchPage('contact-page')"><h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="24" height="24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>Contact Us</h2><p>Questions? Write to us or use the contact form.</p><p style="font-weight:600;color:var(--accent);margin-top:10px">starrysoul.autoreply@gmail.com</p><p style="font-size:.8rem;margin-bottom:0;margin-top:15px;color:var(--accent);font-weight:bold">Click here to open Contact Form &rarr;</p></div><div class="footer">&copy; 2026 Admin App. All rights reserved.</div></div><div id="contact-page" class="page-section hidden"><div class="header-section" style="margin-bottom:20px"><div class="app-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></div><h1>Contact Support</h1><p style="margin-top:10px;font-size:.9rem">Send us a message regarding Admin App.</p></div>
+<div class="policy-card" style="padding:25px"><form id="contact-form" onsubmit="sendEmail(event)"><div class="form-group"><label for="email-subject">Subject</label><input type="text" id="email-subject" class="form-control" placeholder="Enter subject here..." required></div><div class="form-group"><label for="email-message">Message</label><textarea id="email-message" class="form-control" placeholder="Type your message here..." required></textarea></div><button type="submit" class="btn-primary">SEND MESSAGE</button></form></div>
+<button class="back-to-app-btn" style="background:transparent;box-shadow:none;color:var(--text-muted);font-weight:600" onclick="switchPage('main-page')">&larr; Back</button></div>
+<script>const NAV_TITLE="Admin App";
+// ====== PAGE LINKS: yahan apne Blogger page ke URL daal do ======
+const LINKS = {
+  home: "https://starrysoul-support.blogspot.com/2026/12/admin-app.html?m=1",
+  privacy: "https://starrysoul-support.blogspot.com/2026/12/admin-privacy-policy.html?m=1",
+  terms: "https://starrysoul-support.blogspot.com/2026/12/admin-terms.html?m=1"
+};
+document.querySelectorAll('[data-link]').forEach(a => { a.href = LINKS[a.dataset.link]; });
+function toggleMenu(){document.getElementById('slide-menu').classList.toggle('active');document.getElementById('menu-backdrop').classList.toggle('active');}
+function switchPage(id){document.querySelectorAll('.page-section').forEach(p=>p.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');
+ document.getElementById('nav-title-text').innerText=(id==='contact-page')?'Contact Support':NAV_TITLE;window.scrollTo({top:0,behavior:'smooth'});}
+function sendEmail(e){e.preventDefault();const s=document.getElementById('email-subject').value,m=document.getElementById('email-message').value;
+ window.location.href=`mailto:starrysoul.autoreply@gmail.com?subject=${encodeURIComponent(s)}&body=${encodeURIComponent(m)}`;}
+function toggleAccordion(h){const c=h.parentElement,b=c.querySelector('.accordion-content'),a=c.classList.contains('active');
+ document.querySelectorAll('.policy-card.active').forEach(o=>{if(o!==c){o.classList.remove('active');o.querySelector('.accordion-content').style.maxHeight=null;}});
+ if(a){c.classList.remove('active');b.style.maxHeight=null;}else{c.classList.add('active');b.style.maxHeight=b.scrollHeight+'px';}}
+function openSection(id){const s=document.getElementById(id);if(s){if(!s.classList.contains('active'))toggleAccordion(s.querySelector('.accordion-header'));
+ setTimeout(()=>s.scrollIntoView({behavior:'smooth',block:'start'}),100);}}
+document.addEventListener('DOMContentLoaded',()=>{const f=document.querySelector('.policy-card .accordion-header');if(f)toggleAccordion(f);});
+</script></body></html>
